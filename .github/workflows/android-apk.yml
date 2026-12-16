@@ -22,6 +22,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android SDK build tools
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -29,17 +34,34 @@ jobs:
       - name: Prepare selected app icon
         run: |
           mkdir -p app/src/main/res/drawable-nodpi
+          file icons/calculator-icon.jpg
+          python3 - <<'PY'
+          from PIL import Image
+          im = Image.open("icons/calculator-icon.jpg")
+          im.verify()
+          print("Original icon image is readable")
+          PY
           cp icons/calculator-icon.jpg app/src/main/res/drawable-nodpi/app_icon.jpg
       - name: Build Android APK
         run: gradle --no-daemon --stacktrace clean assembleDebug
-      - name: Verify APK package
+      - name: Verify APK signature, alignment and package
+        shell: bash
         run: |
-          test -s app/build/outputs/apk/debug/app-debug.apk
-          unzip -t app/build/outputs/apk/debug/app-debug.apk
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
+          BADGING=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK")
+          echo "$BADGING"
+          grep -q "package: name='com.jaberehtesham.calculatorpro.v13'" <<< "$BADGING"
+          grep -q "application-label:'ماشین حساب حرفه‌ای'" <<< "$BADGING"
+          unzip -t "$APK"
+          sha256sum "$APK"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: mashin-hesab-herfei-android-v1.3
+          name: calculator-pro-android-v1.3-verified
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
