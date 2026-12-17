@@ -30,18 +30,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Prepare selected app icon as Android PNG
-        run: |
-          python -m pip install --quiet Pillow
-          mkdir -p app/src/main/res/drawable-nodpi
-          test -s icons/calculator-icon.jpg
-          python - <<'PY'
-          from PIL import Image
-          src = Image.open('icons/calculator-icon.jpg').convert('RGBA')
-          src.save('app/src/main/res/drawable-nodpi/app_icon.png', format='PNG', optimize=True)
-          print('Icon converted:', src.size, 'PNG')
-          PY
-      - name: Build Android APK
+      - name: Build Android APK (no launcher image, diagnostic A/B test)
         run: gradle --no-daemon --stacktrace clean assembleDebug
       - name: Verify APK signature, alignment and package
         shell: bash
@@ -60,7 +49,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: calculator-pro-android-v1.6-iconfix-verified
+          name: calculator-pro-android-v1.6-noicon-diagnostic
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
