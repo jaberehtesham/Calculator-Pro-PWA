@@ -5,8 +5,8 @@ android {
     defaultConfig {
         applicationId 'com.jaberehtesham.calculatorpro.v14'
         minSdk 21
-        targetSdk 35
-        versionCode 17
-        versionName '1.7'
+        targetSdk 32
+        versionCode 18
+        versionName '1.8'
     }
 }
