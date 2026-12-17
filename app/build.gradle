@@ -3,11 +3,11 @@ android {
     namespace 'com.jaberehtesham.calculatorpro'
     compileSdk 35
     defaultConfig {
-        // شناسه مستقل برای جلوگیری از تداخل با بسته آزمایشی قبلی
+        // Keep one stable package identity for future upgrades.
         applicationId 'com.jaberehtesham.calculatorpro.v14'
-        minSdk 23
-        targetSdk 34
-        versionCode 14
-        versionName '1.4'
+        minSdk 21
+        targetSdk 35
+        versionCode 15
+        versionName '1.5'
     }
 }
