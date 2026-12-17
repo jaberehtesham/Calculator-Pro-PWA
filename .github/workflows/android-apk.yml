@@ -26,13 +26,22 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Restore original launcher icon
+        run: |
+          python -m pip install --quiet Pillow
+          mkdir -p app/src/main/res/drawable-nodpi
+          python - <<'PY'
+          from PIL import Image
+          image = Image.open("icons/calculator-icon.jpg").convert("RGBA")
+          image.save("app/src/main/res/drawable-nodpi/ic_launcher.png", format="PNG", optimize=True)
+          PY
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Build Android APK (no launcher image, diagnostic A/B test)
+      - name: Build Android APK
         run: gradle --no-daemon --stacktrace clean assembleDebug
-      - name: Verify APK signature, alignment and package
+      - name: Verify APK signature, alignment, package and launcher
         shell: bash
         run: |
           set -euo pipefail
@@ -42,14 +51,15 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
           BADGING=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK")
           echo "$BADGING"
-          grep -q "package: name='com.jaberehtesham.calculatorpro.v14'" <<< "$BADGING"
+          grep -q "package: name='com.jaberehtesham.calculatorpro.v14' versionCode='17' versionName='1.7'" <<< "$BADGING"
           grep -q "application-label:'ماشین حساب حرفه‌ای'" <<< "$BADGING"
+          grep -q "application-icon-160:" <<< "$BADGING"
           unzip -t "$APK"
           sha256sum "$APK"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: calculator-pro-android-v1.6-noicon-diagnostic
+          name: calculator-pro-android-v1.7-icon-restored
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
