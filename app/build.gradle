@@ -3,11 +3,10 @@ android {
     namespace 'com.jaberehtesham.calculatorpro'
     compileSdk 35
     defaultConfig {
-        // Keep one stable package identity for future upgrades.
         applicationId 'com.jaberehtesham.calculatorpro.v14'
         minSdk 21
         targetSdk 35
-        versionCode 16
-        versionName '1.6'
+        versionCode 17
+        versionName '1.7'
     }
 }
