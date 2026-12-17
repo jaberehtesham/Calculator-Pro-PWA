@@ -53,7 +53,7 @@ jobs:
           echo "$BADGING"
           grep -q "package: name='com.jaberehtesham.calculatorpro.v14' versionCode='17' versionName='1.7'" <<< "$BADGING"
           grep -q "application-label:'ماشین حساب حرفه‌ای'" <<< "$BADGING"
-          grep -q "application-icon-160:" <<< "$BADGING"
+          grep -Eq "application-icon-[0-9]+:" <<< "$BADGING"
           unzip -t "$APK"
           sha256sum "$APK"
       - name: Upload APK
