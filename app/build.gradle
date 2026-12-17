@@ -6,7 +6,7 @@ android {
         applicationId 'com.jaberehtesham.calculatorpro.v14'
         minSdk 21
         targetSdk 32
-        versionCode 18
-        versionName '1.8'
+        versionCode 19
+        versionName '1.9'
     }
 }

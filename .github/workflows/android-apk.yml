@@ -51,7 +51,7 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
           BADGING=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK")
           echo "$BADGING"
-          grep -q "package: name='com.jaberehtesham.calculatorpro.v14' versionCode='18' versionName='1.8'" <<< "$BADGING"
+          grep -q "package: name='com.jaberehtesham.calculatorpro.v14' versionCode='19' versionName='1.9'" <<< "$BADGING"
           grep -q "application-label:'ماشین حساب حرفه‌ای'" <<< "$BADGING"
           grep -Eq "application-icon-[0-9]+:" <<< "$BADGING"
           unzip -t "$APK"
@@ -59,7 +59,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: calculator-pro-android-v1.8-compat-diagnostic
+          name: calculator-pro-android-v1.9-offline
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
